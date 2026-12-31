@@ -29,7 +29,8 @@ data class EventItem(
     val timeText: String,
     val barRes: Int,
     val begin: Long = 0L,
-    val phase: EventPhase = EventPhase.NORMAL
+    val phase: EventPhase = EventPhase.NORMAL,
+    val countdownText: String = ""
 )
 
 private val BAR_RES = intArrayOf(
@@ -70,7 +71,7 @@ fun queryTodayEvents(context: Context): List<EventItem> {
         CalendarContract.Instances.ALL_DAY,
         CalendarContract.Instances.CALENDAR_ID
     )
-    val timeFormat = SimpleDateFormat("HH:mm", Locale.CHINA)
+    val now = System.currentTimeMillis()
     val result = ArrayList<EventItem>()
 
     val cursor: Cursor? = try {
@@ -101,15 +102,15 @@ fun queryTodayEvents(context: Context): List<EventItem> {
             val allDay = allDayIdx >= 0 && c.getInt(allDayIdx) != 0
             val calendarId = if (calIdIdx >= 0) c.getLong(calIdIdx) else 0L
 
-            val timeText = if (allDay) "全天" else timeFormat.format(Date(begin))
-            val bar = BAR_RES[(calendarId % BAR_RES.size).toInt()]
+            val phase = classifyPhase(begin, end, now)
             result.add(
                 EventItem(
                     title = title?.takeIf { it.isNotBlank() } ?: "无标题日程",
-                    timeText = timeText,
-                    barRes = bar,
+                    timeText = formatEventTime(begin, end, allDay),
+                    barRes = BAR_RES[(calendarId % BAR_RES.size).toInt()],
                     begin = begin,
-                    phase = classifyPhase(begin, end)
+                    phase = phase,
+                    countdownText = formatCountdown(begin, end, phase, now)
                 )
             )
         }
@@ -133,6 +134,40 @@ private fun dayStart(ms: Long): Long = Calendar.getInstance().apply {
     set(Calendar.SECOND, 0)
     set(Calendar.MILLISECOND, 0)
 }.timeInMillis
+
+/** 起止时间：同日 HH:mm–HH:mm，跨日 M/d HH:mm–M/d HH:mm，全天标注截止日 */
+private fun formatEventTime(begin: Long, end: Long, allDay: Boolean): String {
+    val timeFmt = SimpleDateFormat("HH:mm", Locale.CHINA)
+    val dateTimeFmt = SimpleDateFormat("M/d HH:mm", Locale.CHINA)
+    if (allDay) {
+        return if (end > begin && dayStart(end) > dayStart(begin))
+            "全天至 ${SimpleDateFormat("M/d", Locale.CHINA).format(Date(end))}"
+        else "全天"
+    }
+    if (end <= begin) return timeFmt.format(Date(begin))
+    return if (dayStart(end) == dayStart(begin))
+        "${timeFmt.format(Date(begin))}–${timeFmt.format(Date(end))}"
+    else "${dateTimeFmt.format(Date(begin))}–${dateTimeFmt.format(Date(end))}"
+}
+
+/** 倒计时：即将开始「Xh后」，进行中/即将结束「剩Xh / 剩X天」 */
+private fun formatCountdown(
+    begin: Long, end: Long, phase: EventPhase, now: Long
+): String {
+    val delta = when (phase) {
+        EventPhase.UPCOMING -> begin - now
+        EventPhase.ENDING, EventPhase.ONGOING -> end - now
+        EventPhase.NORMAL -> return ""
+    }
+    if (delta <= 0) return ""
+    val mins = Math.max(1, delta / 60000L)
+    val unit = when {
+        mins < 60 -> "${mins}分"
+        mins < 1440 -> "${mins / 60}h"
+        else -> "${mins / 1440}天"
+    }
+    return if (phase == EventPhase.UPCOMING) "${unit}后" else "剩$unit"
+}
 
 /** 判断跨天订阅日程的当前阶段；单日日程保持默认色 */
 fun classifyPhase(begin: Long, end: Long, now: Long = System.currentTimeMillis()): EventPhase {

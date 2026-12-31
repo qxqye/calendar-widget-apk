@@ -28,6 +28,7 @@ class MainActivity : Activity() {
 
     private lateinit var statusView: TextView
     private lateinit var listView: TextView
+    private lateinit var errorView: TextView
     private val dark by lazy { resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +77,13 @@ class MainActivity : Activity() {
         }
         root.addView(listView)
 
+        errorView = TextView(this).apply {
+            textSize = 11f
+            setTextColor(Color.parseColor("#E5484D"))
+            setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
+        }
+        root.addView(errorView)
+
         val guide = TextView(this).apply {
             text = "添加方式：桌面双指捏合 → 小部件 → 搜索 →「安卓小部件」→「日程·今日」\n" +
                 "权限：仅读取系统日历日程，不上传任何数据。\n" +
@@ -108,6 +116,8 @@ class MainActivity : Activity() {
     private fun refreshContent(intent: Intent?) {
         val granted = hasCalendarPermission(this)
         statusView.text = if (granted) "日历权限：已授权" else "日历权限：未授权（小组件将显示授权引导）"
+        val lastError = CalendarWidgetProvider.readLastError(this)
+        errorView.text = if (lastError.isEmpty()) "" else "小组件异常日志：\n$lastError"
         if (!granted) {
             listView.text = ""
             return

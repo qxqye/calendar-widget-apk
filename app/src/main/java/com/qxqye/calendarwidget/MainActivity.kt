@@ -85,7 +85,8 @@ class MainActivity : Activity() {
         root.addView(errorView)
 
         val guide = TextView(this).apply {
-            text = "添加方式：桌面双指捏合 → 小部件 → 搜索 →「安卓小部件」→「日程·今日」\n" +
+            text = "添加方式：桌面双指捏合 → 小部件 → 搜索 →「安卓小部件」→ 选择「日程·今日(4×4)」或「日程·今日(2×4)」\n" +
+                "「测试·2×4极简」仅用于排查桌面兼容性，可忽略。\n" +
                 "权限：仅读取系统日历日程，不上传任何数据。\n" +
                 "刷新：系统定时刷新 + 打开本 App 后即时刷新。"
             textSize = 12f
@@ -153,7 +154,10 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_CALENDAR) {
             val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            if (granted) CalendarWidgetProvider.updateAllWidgets(this)
+            if (granted) {
+                CalendarWidgetProvider.updateAllWidgets(this, CalendarWidgetProvider::class.java)
+                CalendarWidgetProvider.updateAllWidgets(this, CalendarWidget4x4Provider::class.java)
+            }
             refreshContent(intent)
         }
     }

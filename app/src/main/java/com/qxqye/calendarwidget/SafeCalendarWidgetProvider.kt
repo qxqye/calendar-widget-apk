@@ -43,6 +43,15 @@ open class SafeCalendarWidgetProvider : AppWidgetProvider() {
                     ""
                 }
                 views.setTextViewText(rowIds[i], text)
+                val colorRes = when (events[i].phase) {
+                    EventPhase.ENDING -> R.color.widget_state_ending
+                    EventPhase.UPCOMING -> R.color.widget_state_upcoming
+                    EventPhase.ONGOING -> R.color.widget_state_ongoing
+                    EventPhase.NORMAL -> 0
+                }
+                if (colorRes != 0) {
+                    views.setTextColor(rowIds[i], context.getColor(colorRes))
+                }
             }
 
             views.setTextViewText(

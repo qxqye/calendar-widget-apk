@@ -7,5 +7,4 @@
     android:resizeMode="vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_calendar_2x4"
-    android:previewLayout="@layout/widget_calendar_2x4"
     android:widgetCategory="home_screen" />

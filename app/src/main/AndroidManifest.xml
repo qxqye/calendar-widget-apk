@@ -33,55 +33,5 @@
             </intent-filter>
         </receiver>
 
-        <receiver
-            android:name=".SafeCalendarWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_label_safe">
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_safe_2x4_info" />
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name=".SafeNoClickWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_label_safe_noclick">
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_safe_noclick_2x4_info" />
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name=".DiagLayoutOnlyProvider"
-            android:exported="true"
-            android:label="@string/widget_label_diag_layout">
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_diag_layout_info" />
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name=".TestWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_label_test">
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_test_2x4_info" />
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-        </receiver>
     </application>
 </manifest>

@@ -4,6 +4,9 @@
     <color name="widget_secondary">#8A9099</color>
     <color name="widget_divider">#22000000</color>
     <color name="widget_accent">#2E6BE6</color>
+    <color name="widget_state_upcoming">#B45309</color>
+    <color name="widget_state_ongoing">#15803D</color>
+    <color name="widget_state_ending">#DC2626</color>
     <color name="color_bar_blue">#3B82F6</color>
     <color name="color_bar_green">#22C55E</color>
     <color name="color_bar_orange">#F59E0B</color>

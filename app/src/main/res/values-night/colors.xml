@@ -4,4 +4,7 @@
     <color name="widget_secondary">#9AA0A6</color>
     <color name="widget_divider">#26FFFFFF</color>
     <color name="widget_accent">#7AA8FF</color>
+    <color name="widget_state_upcoming">#FBBF24</color>
+    <color name="widget_state_ongoing">#4ADE80</color>
+    <color name="widget_state_ending">#F87171</color>
 </resources>

@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="1dp"
         android:text="今日日程"
-        android:textSize="10sp"
+        android:textSize="11sp"
         android:textColor="@color/widget_secondary"
         android:singleLine="true" />
 
@@ -39,22 +39,22 @@
     <TextView android:id="@+id/tv_row_0"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingTop="2dp" android:paddingBottom="2dp"
-        android:textSize="10sp" android:textColor="@color/widget_primary"
+        android:textSize="11sp" android:textColor="@color/widget_primary"
         android:singleLine="true" android:ellipsize="end" />
     <TextView android:id="@+id/tv_row_1"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingTop="2dp" android:paddingBottom="2dp"
-        android:textSize="10sp" android:textColor="@color/widget_primary"
+        android:textSize="11sp" android:textColor="@color/widget_primary"
         android:singleLine="true" android:ellipsize="end" />
     <TextView android:id="@+id/tv_row_2"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingTop="2dp" android:paddingBottom="2dp"
-        android:textSize="10sp" android:textColor="@color/widget_primary"
+        android:textSize="11sp" android:textColor="@color/widget_primary"
         android:singleLine="true" android:ellipsize="end" />
     <TextView android:id="@+id/tv_row_3"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingTop="2dp" android:paddingBottom="2dp"
-        android:textSize="10sp" android:textColor="@color/widget_primary"
+        android:textSize="11sp" android:textColor="@color/widget_primary"
         android:singleLine="true" android:ellipsize="end" />
 
     <TextView
@@ -64,7 +64,7 @@
         android:layout_marginTop="2dp"
         android:gravity="end"
         android:text="打开日历 ›"
-        android:textSize="10sp"
+        android:textSize="11sp"
         android:textColor="@color/widget_accent"
         android:singleLine="true" />
 </LinearLayout>

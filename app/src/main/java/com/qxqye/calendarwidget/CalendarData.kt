@@ -106,7 +106,7 @@ fun queryTodayEvents(context: Context): List<EventItem> {
             result.add(
                 EventItem(
                     title = title?.takeIf { it.isNotBlank() } ?: "无标题日程",
-                    timeText = formatEventTime(begin, end, allDay),
+                    timeText = formatEventPoint(begin, end, allDay, phase),
                     barRes = BAR_RES[(calendarId % BAR_RES.size).toInt()],
                     begin = begin,
                     phase = phase,
@@ -135,19 +135,17 @@ private fun dayStart(ms: Long): Long = Calendar.getInstance().apply {
     set(Calendar.MILLISECOND, 0)
 }.timeInMillis
 
-/** 起止时间：同日 HH:mm–HH:mm，跨日 M/d HH:mm–M/d HH:mm，全天标注截止日 */
-private fun formatEventTime(begin: Long, end: Long, allDay: Boolean): String {
-    val timeFmt = SimpleDateFormat("HH:mm", Locale.CHINA)
-    val dateTimeFmt = SimpleDateFormat("M/d HH:mm", Locale.CHINA)
+/** 只显示一个时间点：即将结束用结束时间，其余用开始时间；非当天补 M/d */
+private fun formatEventPoint(begin: Long, end: Long, allDay: Boolean, phase: EventPhase): String {
+    val target = if (phase == EventPhase.ENDING) end else begin
+    val dateFmt = SimpleDateFormat("M/d", Locale.CHINA)
     if (allDay) {
-        return if (end > begin && dayStart(end) > dayStart(begin))
-            "全天至 ${SimpleDateFormat("M/d", Locale.CHINA).format(Date(end))}"
-        else "全天"
+        return if (phase == EventPhase.ENDING) "至 ${dateFmt.format(Date(end))}"
+        else dateFmt.format(Date(begin))
     }
-    if (end <= begin) return timeFmt.format(Date(begin))
-    return if (dayStart(end) == dayStart(begin))
-        "${timeFmt.format(Date(begin))}–${timeFmt.format(Date(end))}"
-    else "${dateTimeFmt.format(Date(begin))}–${dateTimeFmt.format(Date(end))}"
+    return if (DateUtils.isToday(target))
+        SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(target))
+    else "${dateFmt.format(Date(target))} ${SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(target))}"
 }
 
 /** 倒计时：即将开始「Xh后」，进行中/即将结束「剩Xh / 剩X天」 */

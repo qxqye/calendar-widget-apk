@@ -3,5 +3,7 @@
     <string name="app_name">日程小组件</string>
     <string name="widget_label">日程·今日(2×4)</string>
     <string name="widget_label_4x4">日程·今日(4×4)</string>
+    <string name="widget_label_safe">日程·今日(2×4 安全版)</string>
+    <string name="widget_label_safe_noclick">日程·2×4 无点击</string>
     <string name="widget_label_test">测试·2×4极简</string>
 </resources>

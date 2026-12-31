@@ -40,12 +40,95 @@
             android:layout_marginBottom="6dp"
             android:background="@color/widget_divider" />
 
-        <LinearLayout
-            android:id="@+id/ll_events"
+        <TextView
+            android:id="@+id/tv_empty"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="vertical" />
+            android:layout_height="wrap_content"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:text="今日暂无日程"
+            android:textSize="12sp"
+            android:textColor="@color/widget_secondary"
+            android:visibility="gone" />
+
+        <!-- 6 行静态日程，避免 OEM 桌面 RemoteViews.addView 兼容问题 -->
+        <LinearLayout android:id="@+id/row_0"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
+            <TextView android:id="@+id/tv_time_0" android:layout_width="42dp" android:layout_height="wrap_content"
+                android:textSize="10sp" android:textColor="@color/widget_secondary" android:singleLine="true" />
+            <ImageView android:id="@+id/v_color_0" android:layout_width="3dp" android:layout_height="14dp"
+                android:layout_marginEnd="6dp" android:contentDescription="日程色条" android:src="@drawable/bar_blue" />
+            <TextView android:id="@+id/tv_title_0" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:textSize="12sp" android:textColor="@color/widget_primary"
+                android:singleLine="true" android:ellipsize="end" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/row_1"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
+            <TextView android:id="@+id/tv_time_1" android:layout_width="42dp" android:layout_height="wrap_content"
+                android:textSize="10sp" android:textColor="@color/widget_secondary" android:singleLine="true" />
+            <ImageView android:id="@+id/v_color_1" android:layout_width="3dp" android:layout_height="14dp"
+                android:layout_marginEnd="6dp" android:contentDescription="日程色条" android:src="@drawable/bar_blue" />
+            <TextView android:id="@+id/tv_title_1" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:textSize="12sp" android:textColor="@color/widget_primary"
+                android:singleLine="true" android:ellipsize="end" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/row_2"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
+            <TextView android:id="@+id/tv_time_2" android:layout_width="42dp" android:layout_height="wrap_content"
+                android:textSize="10sp" android:textColor="@color/widget_secondary" android:singleLine="true" />
+            <ImageView android:id="@+id/v_color_2" android:layout_width="3dp" android:layout_height="14dp"
+                android:layout_marginEnd="6dp" android:contentDescription="日程色条" android:src="@drawable/bar_blue" />
+            <TextView android:id="@+id/tv_title_2" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:textSize="12sp" android:textColor="@color/widget_primary"
+                android:singleLine="true" android:ellipsize="end" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/row_3"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
+            <TextView android:id="@+id/tv_time_3" android:layout_width="42dp" android:layout_height="wrap_content"
+                android:textSize="10sp" android:textColor="@color/widget_secondary" android:singleLine="true" />
+            <ImageView android:id="@+id/v_color_3" android:layout_width="3dp" android:layout_height="14dp"
+                android:layout_marginEnd="6dp" android:contentDescription="日程色条" android:src="@drawable/bar_blue" />
+            <TextView android:id="@+id/tv_title_3" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:textSize="12sp" android:textColor="@color/widget_primary"
+                android:singleLine="true" android:ellipsize="end" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/row_4"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
+            <TextView android:id="@+id/tv_time_4" android:layout_width="42dp" android:layout_height="wrap_content"
+                android:textSize="10sp" android:textColor="@color/widget_secondary" android:singleLine="true" />
+            <ImageView android:id="@+id/v_color_4" android:layout_width="3dp" android:layout_height="14dp"
+                android:layout_marginEnd="6dp" android:contentDescription="日程色条" android:src="@drawable/bar_blue" />
+            <TextView android:id="@+id/tv_title_4" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:textSize="12sp" android:textColor="@color/widget_primary"
+                android:singleLine="true" android:ellipsize="end" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/row_5"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
+            <TextView android:id="@+id/tv_time_5" android:layout_width="42dp" android:layout_height="wrap_content"
+                android:textSize="10sp" android:textColor="@color/widget_secondary" android:singleLine="true" />
+            <ImageView android:id="@+id/v_color_5" android:layout_width="3dp" android:layout_height="14dp"
+                android:layout_marginEnd="6dp" android:contentDescription="日程色条" android:src="@drawable/bar_blue" />
+            <TextView android:id="@+id/tv_title_5" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:textSize="12sp" android:textColor="@color/widget_primary"
+                android:singleLine="true" android:ellipsize="end" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tv_more"

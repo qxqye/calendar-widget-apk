@@ -13,7 +13,7 @@ import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
 
-class CalendarWidgetProvider : AppWidgetProvider() {
+open class CalendarWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         updateWidgets(context, appWidgetManager, appWidgetIds)
@@ -27,7 +27,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             ACTION_REFRESH,
-            "miui.appwidget.action.APPWIDGET_UPDATE" -> updateAllWidgets(context)
+            "miui.appwidget.action.APPWIDGET_UPDATE" -> updateAllWidgets(context, this::class.java)
         }
     }
 
@@ -49,9 +49,9 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             R.id.tv_title_0, R.id.tv_title_1, R.id.tv_title_2, R.id.tv_title_3, R.id.tv_title_4, R.id.tv_title_5
         )
 
-        fun updateAllWidgets(context: Context) {
+        fun updateAllWidgets(context: Context, provider: Class<*> = CalendarWidgetProvider::class.java) {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, CalendarWidgetProvider::class.java))
+            val ids = manager.getAppWidgetIds(ComponentName(context, provider))
             if (ids.isNotEmpty()) updateWidgets(context, manager, ids)
         }
 
@@ -65,7 +65,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             return if (file.exists()) file.readText().takeLast(800) else ""
         }
 
-        private fun trace(context: Context, msg: String) {
+        fun trace(context: Context, msg: String) {
             runCatching {
                 val file = File(context.filesDir, "widget_trace.log")
                 val line = "${System.currentTimeMillis() % 100000} $msg\n"

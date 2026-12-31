@@ -117,7 +117,11 @@ class MainActivity : Activity() {
         val granted = hasCalendarPermission(this)
         statusView.text = if (granted) "日历权限：已授权" else "日历权限：未授权（小组件将显示授权引导）"
         val lastError = CalendarWidgetProvider.readLastError(this)
-        errorView.text = if (lastError.isEmpty()) "" else "小组件异常日志：\n$lastError"
+        val trace = CalendarWidgetProvider.readTrace(this)
+        errorView.text = buildString {
+            if (lastError.isNotEmpty()) append("异常日志：\n$lastError\n\n")
+            if (trace.isNotEmpty()) append("广播记录：\n$trace")
+        }
         if (!granted) {
             listView.text = ""
             return

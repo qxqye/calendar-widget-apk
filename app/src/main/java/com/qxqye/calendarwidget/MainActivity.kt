@@ -29,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var listView: TextView
     private lateinit var errorView: TextView
+    private lateinit var diagView: TextView
     private val dark by lazy { resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,12 +71,31 @@ class MainActivity : Activity() {
         }
         root.addView(pinBtn)
 
+        val diagBtn = Button(this).apply {
+            text = "运行渲染自检（定位报错）"
+            setOnClickListener {
+                runCatching {
+                    java.io.File(filesDir, "widget_trace.log").delete()
+                    java.io.File(filesDir, "widget_error.log").delete()
+                }
+                diagView.text = WidgetSelfTest.run(this@MainActivity)
+            }
+        }
+        root.addView(diagBtn)
+
         listView = TextView(this).apply {
             textSize = 13f
             setTextColor(if (dark) Color.parseColor("#C8CCD2") else Color.parseColor("#44494F"))
             setPadding(0, (18 * resources.displayMetrics.density).toInt(), 0, 0)
         }
         root.addView(listView)
+
+        diagView = TextView(this).apply {
+            textSize = 11f
+            setTextColor(if (dark) Color.parseColor("#9AA0A6") else Color.parseColor("#666B72"))
+            setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
+        }
+        root.addView(diagView)
 
         errorView = TextView(this).apply {
             textSize = 11f

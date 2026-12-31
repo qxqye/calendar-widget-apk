@@ -19,34 +19,29 @@
         </activity>
 
         <receiver
-            android:name=".CalendarWidgetProvider"
+            android:name=".SafeCalendarWidgetProvider"
             android:exported="true"
-            android:label="@string/widget_label">
+            android:label="@string/widget_label_safe">
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_calendar_2x4_info" />
+                android:resource="@xml/widget_safe_2x4_info" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.DATE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="miui.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
         </receiver>
 
         <receiver
-            android:name=".CalendarWidget4x4Provider"
+            android:name=".SafeNoClickWidgetProvider"
             android:exported="true"
-            android:label="@string/widget_label_4x4">
+            android:label="@string/widget_label_safe_noclick">
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_calendar_4x4_info" />
+                android:resource="@xml/widget_safe_noclick_2x4_info" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="miui.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
         </receiver>
 

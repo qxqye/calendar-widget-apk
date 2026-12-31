@@ -20,7 +20,7 @@
 
         <receiver
             android:name=".CalendarWidgetProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/widget_label">
             <meta-data
                 android:name="android.appwidget.provider"

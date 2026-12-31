@@ -38,7 +38,8 @@ open class SafeCalendarWidgetProvider : AppWidgetProvider() {
             for (i in rowIds.indices) {
                 val text = if (granted && i < events.size) {
                     val e = events[i]
-                    "${e.timeText}  ${e.title}"
+                    val cd = if (e.countdownText.isEmpty()) "" else " (${e.countdownText})"
+                    "${e.timeText}$cd ${e.title}"
                 } else {
                     ""
                 }

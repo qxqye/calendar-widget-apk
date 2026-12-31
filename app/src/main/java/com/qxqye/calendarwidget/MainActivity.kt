@@ -29,7 +29,6 @@ class MainActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var listView: TextView
     private lateinit var errorView: TextView
-    private lateinit var diagView: TextView
     private val dark by lazy { resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +42,7 @@ class MainActivity : Activity() {
         }
 
         val titleView = TextView(this).apply {
-            text = "日程小组件（2×4）"
+            text = "日程小组件（4×2）"
             textSize = 20f
             setTypeface(null, Typeface.BOLD)
             setTextColor(if (dark) Color.WHITE else Color.parseColor("#1F2329"))
@@ -71,31 +70,12 @@ class MainActivity : Activity() {
         }
         root.addView(pinBtn)
 
-        val diagBtn = Button(this).apply {
-            text = "运行渲染自检（定位报错）"
-            setOnClickListener {
-                runCatching {
-                    java.io.File(filesDir, "widget_trace.log").delete()
-                    java.io.File(filesDir, "widget_error.log").delete()
-                }
-                diagView.text = WidgetSelfTest.run(this@MainActivity)
-            }
-        }
-        root.addView(diagBtn)
-
         listView = TextView(this).apply {
             textSize = 13f
             setTextColor(if (dark) Color.parseColor("#C8CCD2") else Color.parseColor("#44494F"))
             setPadding(0, (18 * resources.displayMetrics.density).toInt(), 0, 0)
         }
         root.addView(listView)
-
-        diagView = TextView(this).apply {
-            textSize = 11f
-            setTextColor(if (dark) Color.parseColor("#9AA0A6") else Color.parseColor("#666B72"))
-            setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
-        }
-        root.addView(diagView)
 
         errorView = TextView(this).apply {
             textSize = 11f
@@ -106,7 +86,6 @@ class MainActivity : Activity() {
 
         val guide = TextView(this).apply {
             text = "添加方式：桌面双指捏合 → 小部件 → 搜索 →「安卓小部件」→ 选择「日程·4×2」\n" +
-                "其余条目为兼容性对照，可忽略。\n" +
                 "权限：仅读取系统日历日程，不上传任何数据。\n" +
                 "刷新：系统定时刷新 + 打开本 App 后即时刷新。"
             textSize = 12f
@@ -168,11 +147,7 @@ class MainActivity : Activity() {
 
     private fun refreshAllWidgets(context: android.content.Context) {
         val manager = AppWidgetManager.getInstance(context)
-        for (cls in arrayOf(
-            CalendarWidget4x2Provider::class.java,
-            SafeCalendarWidgetProvider::class.java,
-            SafeNoClickWidgetProvider::class.java
-        )) {
+        for (cls in arrayOf(CalendarWidget4x2Provider::class.java)) {
             val ids = manager.getAppWidgetIds(ComponentName(context, cls))
             if (ids.isNotEmpty()) {
                 context.sendBroadcast(

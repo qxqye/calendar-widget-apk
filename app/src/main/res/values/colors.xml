@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_primary">#1F2329</color>
+    <color name="widget_secondary">#8A9099</color>
+    <color name="widget_divider">#22000000</color>
+    <color name="widget_accent">#2E6BE6</color>
+    <color name="color_bar_blue">#3B82F6</color>
+    <color name="color_bar_green">#22C55E</color>
+    <color name="color_bar_orange">#F59E0B</color>
+    <color name="color_bar_purple">#A855F7</color>
+    <color name="color_bar_red">#EF4444</color>
+    <color name="color_bar_teal">#14B8A6</color>
+</resources>

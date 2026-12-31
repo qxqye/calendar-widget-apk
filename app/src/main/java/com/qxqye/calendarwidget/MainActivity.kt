@@ -85,8 +85,8 @@ class MainActivity : Activity() {
         root.addView(errorView)
 
         val guide = TextView(this).apply {
-            text = "添加方式：桌面双指捏合 → 小部件 → 搜索 →「安卓小部件」→ 选择「日程·今日(4×4)」或「日程·今日(2×4)」\n" +
-                "「测试·2×4极简」仅用于排查桌面兼容性，可忽略。\n" +
+            text = "添加方式：桌面双指捏合 → 小部件 → 搜索 →「安卓小部件」→ 选择「日程·今日(2×4 安全版)」\n" +
+                "「日程·2×4 无点击」与「测试·2×4极简」仅用于排查桌面兼容性，可忽略。\n" +
                 "权限：仅读取系统日历日程，不上传任何数据。\n" +
                 "刷新：系统定时刷新 + 打开本 App 后即时刷新。"
             textSize = 12f
@@ -139,14 +139,24 @@ class MainActivity : Activity() {
             Toast.makeText(this, "请长按桌面 → 小部件 → 安卓小部件 手动添加", Toast.LENGTH_LONG).show()
             return
         }
-        val provider = ComponentName(this, CalendarWidgetProvider::class.java)
-        val callback = PendingIntent.getBroadcast(
-            this, 0, Intent(this, CalendarWidgetProvider::class.java).apply { action = CalendarWidgetProvider.ACTION_REFRESH },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val ok = manager.requestPinAppWidget(provider, null, callback)
+        val provider = ComponentName(this, SafeCalendarWidgetProvider::class.java)
+        val ok = manager.requestPinAppWidget(provider, null, null)
         if (!ok) {
             Toast.makeText(this, "当前桌面未弹出添加确认，请从桌面小部件入口手动添加", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun refreshAllWidgets(context: android.content.Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        for (cls in arrayOf(SafeCalendarWidgetProvider::class.java, SafeNoClickWidgetProvider::class.java)) {
+            val ids = manager.getAppWidgetIds(ComponentName(context, cls))
+            if (ids.isNotEmpty()) {
+                context.sendBroadcast(
+                    Intent(context, cls)
+                        .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                )
+            }
         }
     }
 
@@ -155,8 +165,7 @@ class MainActivity : Activity() {
         if (requestCode == REQ_CALENDAR) {
             val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
             if (granted) {
-                CalendarWidgetProvider.updateAllWidgets(this, CalendarWidgetProvider::class.java)
-                CalendarWidgetProvider.updateAllWidgets(this, CalendarWidget4x4Provider::class.java)
+                refreshAllWidgets(this)
             }
             refreshContent(intent)
         }

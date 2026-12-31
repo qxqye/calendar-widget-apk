@@ -11,6 +11,8 @@ import android.widget.RemoteViews
 open class SafeCalendarWidgetProvider : AppWidgetProvider() {
 
     protected open val enableClick: Boolean = true
+    protected open val layoutRes: Int = R.layout.widget_calendar_safe
+    protected open val maxRows: Int = 6
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val granted = hasCalendarPermission(context)
@@ -18,7 +20,7 @@ open class SafeCalendarWidgetProvider : AppWidgetProvider() {
         val dateText = runCatching { formatTodayHeader() }.getOrDefault("今日")
 
         for (id in ids) {
-            val views = RemoteViews(context.packageName, R.layout.widget_calendar_safe)
+            val views = RemoteViews(context.packageName, layoutRes)
             views.setTextViewText(R.id.tv_date, dateText)
             views.setTextViewText(
                 R.id.tv_count,
@@ -32,7 +34,7 @@ open class SafeCalendarWidgetProvider : AppWidgetProvider() {
             val rowIds = intArrayOf(
                 R.id.tv_row_0, R.id.tv_row_1, R.id.tv_row_2,
                 R.id.tv_row_3, R.id.tv_row_4, R.id.tv_row_5
-            )
+            ).take(maxRows)
             for (i in rowIds.indices) {
                 val text = if (granted && i < events.size) {
                     val e = events[i]

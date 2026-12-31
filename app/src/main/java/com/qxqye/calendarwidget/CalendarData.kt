@@ -12,11 +12,24 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+/** 跨天日程所处阶段 */
+enum class EventPhase {
+    NORMAL,     // 单日普通日程，沿用默认文字色
+    UPCOMING,   // 即将开始（黄）
+    ONGOING,    // 进行中（绿）
+    ENDING      // 即将结束（红）
+}
+
+/** 即将开始 / 即将结束的时间窗口（小时） */
+const val PHASE_WINDOW_HOURS = 24L
+
 /** 一条日程展示数据 */
 data class EventItem(
     val title: String,
     val timeText: String,
-    val barRes: Int
+    val barRes: Int,
+    val begin: Long = 0L,
+    val phase: EventPhase = EventPhase.NORMAL
 )
 
 private val BAR_RES = intArrayOf(
@@ -53,6 +66,7 @@ fun queryTodayEvents(context: Context): List<EventItem> {
     val projection = arrayOf(
         CalendarContract.Instances.TITLE,
         CalendarContract.Instances.BEGIN,
+        CalendarContract.Instances.END,
         CalendarContract.Instances.ALL_DAY,
         CalendarContract.Instances.CALENDAR_ID
     )
@@ -76,21 +90,60 @@ fun queryTodayEvents(context: Context): List<EventItem> {
     cursor?.use { c ->
         val titleIdx = c.getColumnIndex(CalendarContract.Instances.TITLE)
         val beginIdx = c.getColumnIndex(CalendarContract.Instances.BEGIN)
+        val endIdx = c.getColumnIndex(CalendarContract.Instances.END)
         val allDayIdx = c.getColumnIndex(CalendarContract.Instances.ALL_DAY)
         val calIdIdx = c.getColumnIndex(CalendarContract.Instances.CALENDAR_ID)
 
         while (c.moveToNext() && result.size < 200) {
             val title = if (titleIdx >= 0) c.getString(titleIdx) else null
             val begin = if (beginIdx >= 0) c.getLong(beginIdx) else 0L
+            val end = if (endIdx >= 0) c.getLong(endIdx) else begin
             val allDay = allDayIdx >= 0 && c.getInt(allDayIdx) != 0
             val calendarId = if (calIdIdx >= 0) c.getLong(calIdIdx) else 0L
 
             val timeText = if (allDay) "全天" else timeFormat.format(Date(begin))
             val bar = BAR_RES[(calendarId % BAR_RES.size).toInt()]
-            result.add(EventItem(title?.takeIf { it.isNotBlank() } ?: "无标题日程", timeText, bar))
+            result.add(
+                EventItem(
+                    title = title?.takeIf { it.isNotBlank() } ?: "无标题日程",
+                    timeText = timeText,
+                    barRes = bar,
+                    begin = begin,
+                    phase = classifyPhase(begin, end)
+                )
+            )
         }
     }
+    // 即将结束 > 即将开始 > 进行中 > 普通日程，保证 4×2 只显示前 4 行时关键状态不被截掉
+    val priority = mapOf(
+        EventPhase.ENDING to 0,
+        EventPhase.UPCOMING to 1,
+        EventPhase.ONGOING to 2,
+        EventPhase.NORMAL to 3
+    )
+    result.sortWith(compareBy<EventItem> { priority[it.phase] ?: 9 }.thenBy { it.begin })
     return result
+}
+
+/** 取本地 0 点，用于按天数判断跨天日程阶段 */
+private fun dayStart(ms: Long): Long = Calendar.getInstance().apply {
+    timeInMillis = ms
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+/** 判断跨天订阅日程的当前阶段；单日日程保持默认色 */
+fun classifyPhase(begin: Long, end: Long, now: Long = System.currentTimeMillis()): EventPhase {
+    if (end <= begin) return EventPhase.NORMAL
+    if (dayStart(end) <= dayStart(begin)) return EventPhase.NORMAL
+    val windowMs = PHASE_WINDOW_HOURS * 3600000L
+    return when {
+        begin > now -> if (begin - now <= windowMs) EventPhase.UPCOMING else EventPhase.NORMAL
+        end - now <= windowMs -> EventPhase.ENDING
+        else -> EventPhase.ONGOING
+    }
 }
 
 /** 形如「12月31日 周四」 */

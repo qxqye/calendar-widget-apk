@@ -20,6 +20,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        trace(context, "onReceive: ${intent.action}")
         super.onReceive(context, intent)
         when (intent.action) {
             Intent.ACTION_DATE_CHANGED,
@@ -59,15 +60,31 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             return if (file.exists()) file.readText().takeLast(1200) else ""
         }
 
+        fun readTrace(context: Context): String {
+            val file = File(context.filesDir, "widget_trace.log")
+            return if (file.exists()) file.readText().takeLast(800) else ""
+        }
+
+        private fun trace(context: Context, msg: String) {
+            runCatching {
+                val file = File(context.filesDir, "widget_trace.log")
+                val line = "${System.currentTimeMillis() % 100000} $msg\n"
+                val text = (if (file.exists()) file.readText() else "") + line
+                file.writeText(text.takeLast(3000))
+            }
+        }
+
         private fun saveError(context: Context, t: Throwable) {
             val sw = StringWriter()
             t.printStackTrace(PrintWriter(sw))
+            trace(context, "ERROR: ${t.javaClass.simpleName}: ${t.message}")
             runCatching {
                 File(context.filesDir, "widget_error.log").writeText(sw.toString().takeLast(4000))
             }
         }
 
         private fun updateWidgets(context: Context, manager: AppWidgetManager, ids: IntArray) {
+            trace(context, "updateWidgets start ids=${ids.joinToString()}")
             try {
                 val granted = hasCalendarPermission(context)
                 val events = if (granted) runCatching { queryTodayEvents(context) }.getOrDefault(emptyList()) else emptyList()
@@ -118,6 +135,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                     manager.updateAppWidget(appWidgetId, views)
                 }
                 File(context.filesDir, "widget_error.log").delete()
+                trace(context, "updateWidgets ok")
             } catch (t: Throwable) {
                 Log.e(TAG, "Failed to update widget", t)
                 saveError(context, t)

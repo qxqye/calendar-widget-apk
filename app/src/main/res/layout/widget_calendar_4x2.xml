@@ -28,7 +28,8 @@
         android:textColor="@color/widget_secondary"
         android:singleLine="true" />
 
-    <View
+    <!-- RemoteViews 白名单不含 android.view.View，分隔线改用 TextView -->
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="6dp"
